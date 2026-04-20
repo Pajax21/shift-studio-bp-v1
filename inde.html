@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHIFT STUDIO — Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #08080E;
+    --bg2: #0F0F18;
+    --bg3: #141421;
+    --pink: #FF0A6C;
+    --pink-light: #FF4D93;
+    --pink-dim: rgba(255,10,108,0.15);
+    --pink-border: rgba(255,10,108,0.3);
+    --white: #F5F3FF;
+    --muted: rgba(245,243,255,0.45);
+    --subtle: rgba(245,243,255,0.15);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Grain overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.6;
+  }
+
+  /* ── DECK WRAPPER ── */
+  #deck {
+    width: 100vw; height: 100vh;
+    position: relative; overflow: hidden;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 48px 72px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1), transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    transform: translateY(24px);
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all; transform: translateY(0);
+  }
+  .slide.out {
+    opacity: 0; transform: translateY(-24px);
+  }
+
+  /* ── GRID DECORATION ── */
+  .slide::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,10,108,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,10,108,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ── SLIDE CORNER NUMBER ── */
+  .slide-num {
+    position: absolute; top: 28px; right: 40px;
+    font-family: var(--font-head); font-size: 11px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.2em;
+  }
+
+  /* ── LOGO MARK ── */
+  .logo-mark {
+    position: absolute; top: 24px; left: 40px;
+    font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    letter-spacing: 0.15em; color: var(--muted);
+  }
+  .logo-mark span { color: var(--pink); }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 20px;
+    z-index: 100; background: rgba(8,8,14,0.85);
+    backdrop-filter: blur(12px);
+    border: 0.5px solid var(--subtle);
+    border-radius: 100px; padding: 10px 20px;
+  }
+  .nav-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 0.5px solid var(--subtle);
+    background: transparent; cursor: pointer;
+    color: var(--white); display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .nav-btn:hover { background: var(--pink-dim); border-color: var(--pink-border); }
+  .nav-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #slide-counter {
+    font-family: var(--font-head); font-size: 12px; font-weight: 600;
+    color: var(--muted); min-width: 48px; text-align: center;
+  }
+  .dot-nav { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--subtle); cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .dot.active { background: var(--pink); transform: scale(1.4); }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow {
+    font-family: var(--font-head); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--pink); margin-bottom: 18px;
+  }
+  .title-xl {
+    font-family: var(--font-head); font-size: clamp(52px,6vw,88px); font-weight: 800;
+    line-height: 0.95; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--white) 0%, rgba(245,243,255,0.7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .title-xl .accent { -webkit-text-fill-color: var(--pink); }
+  .title-lg {
+    font-family: var(--font-head); font-size: clamp(28px,3.5vw,44px); font-weight: 800;
+    line-height: 1.1; letter-spacing: -0.02em; color: var(--white);
+  }
+  .title-lg .accent { color: var(--pink); }
+  .subtitle {
+    font-family: var(--font-body); font-size: clamp(14px,1.5vw,18px); font-weight: 300;
+    color: var(--muted); line-height: 1.6; max-width: 600px;
+  }
+  .tagline {
+    font-family: var(--font-body); font-size: clamp(15px,1.6vw,20px); font-weight: 400;
+    color: rgba(245,243,255,0.75); line-height: 1.5;
+    border-left: 2px solid var(--pink); padding-left: 20px; margin-top: 32px;
+  }
+
+  /* ── PINK GLOW DIVIDER ── */
+  .divider {
+    width: 60px; height: 2px;
+    background: var(--pink);
+    box-shadow: 0 0 16px var(--pink), 0 0 40px rgba(255,10,108,0.3);
+    margin: 24px 0;
+    border-radius: 2px;
+  }
+
+  /* ── PILL BADGE ── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 100px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    border: 0.5px solid var(--pink-border); color: var(--pink); background: var(--pink-dim);
+  }
+  .pill-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+
+  /* ── GLASS CARD ── */
+  .card {
+    background: rgba(255,255,255,0.025);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 24px 28px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  }
+  .card:hover { border-color: var(--pink-border); }
+  .card.pink-glow { border-color: var(--pink-border); }
+  .card.pink-glow::after {
+    content: ''; position: absolute; inset: 0; border-radius: 16px;
+    background: radial-gradient(ellipse at top left, rgba(255,10,108,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── STAT NUMBER ── */
+  .stat-val {
+    font-family: var(--font-head); font-size: clamp(28px,3vw,42px); font-weight: 800;
+    color: var(--pink); line-height: 1;
+    text-shadow: 0 0 30px rgba(255,10,108,0.5);
+  }
+  .stat-label {
+    font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 400; letter-spacing: 0.05em;
+  }
+
+  /* ── SLIDE 1 — COVER ── */
+  #s1 { justify-content: center; align-items: flex-start; }
+  #s1 .bg-orb {
+    position: absolute; width: 600px; height: 600px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,10,108,0.12) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  #s1 .bg-orb2 {
+    position: absolute; width: 300px; height: 300px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(100,40,255,0.08) 0%, transparent 70%);
+    bottom: 60px; left: 80px;
+  }
+  #s1 .s1-studio {
+    font-family: var(--font-head); font-size: clamp(11px,1vw,13px); font-weight: 600;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--pink); margin-bottom: 24px;
+  }
+  #s1 .big-name {
+    font-family: var(--font-head); font-size: clamp(60px,8vw,110px); font-weight: 800;
+    line-height: 0.9; letter-spacing: -0.04em;
+    color: var(--white);
+  }
+  #s1 .big-name .shift { 
+    display: block;
+    background: linear-gradient(135deg, var(--white) 40%, rgba(245,243,255,0.5));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  #s1 .big-name .studio-word { display: block; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px rgba(245,243,255,0.3); }
+  #s1 .line-accent {
+    display: block; width: 100%; height: 2px; margin: 28px 0;
+    background: linear-gradient(90deg, var(--pink), rgba(255,10,108,0.2), transparent);
+  }
+
+  /* ── SLIDE 2 — TEAM ── */
+  .team-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%;
+  }
+  .team-card {
+    background: rgba(255,255,255,0.025);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .team-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+    background: var(--pink); opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .team-card:hover::before { opacity: 1; }
+  .team-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--pink-dim); border: 0.5px solid var(--pink-border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .team-icon svg { width: 16px; height: 16px; stroke: var(--pink); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .team-role { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+  .team-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .team-card.wide { grid-column: span 1; }
+
+  /* ── SLIDE 3 — MARKET ── */
+  .three-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+  .market-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .market-label.pink { color: var(--pink); }
+  .market-label.warn { color: #FF9500; }
+  .market-label.ok { color: #00E5A0; }
+  .market-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .marker { width: 5px; height: 5px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+  .marker.pink { background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+  .marker.warn { background: #FF9500; }
+  .marker.ok { background: #00E5A0; box-shadow: 0 0 6px #00E5A0; }
+  .market-text { font-size: 13px; color: var(--white); line-height: 1.5; }
+  .market-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── SLIDE 4 — STACK ── */
+  .stack-row {
+    display: flex; align-items: center; gap: 20px; width: 100%;
+    padding: 20px 28px; border-radius: 14px;
+    background: rgba(255,255,255,0.025); border: 0.5px solid rgba(255,255,255,0.08);
+    margin-bottom: 12px; transition: border-color 0.3s;
+  }
+  .stack-row:hover { border-color: var(--pink-border); }
+  .stack-badge {
+    font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 6px 14px; border-radius: 8px;
+    background: var(--pink-dim); color: var(--pink); border: 0.5px solid var(--pink-border);
+    white-space: nowrap; min-width: 110px; text-align: center;
+  }
+  .stack-badge.teal { background: rgba(0,229,160,0.08); color: #00E5A0; border-color: rgba(0,229,160,0.25); }
+  .stack-badge.blue { background: rgba(56,140,255,0.08); color: #388CFF; border-color: rgba(56,140,255,0.25); }
+  .stack-content .stack-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+  .stack-content .stack-sub { font-size: 13px; color: var(--muted); }
+  .speed-badge {
+    margin-left: auto; font-family: var(--font-head); font-size: 20px; font-weight: 800;
+    color: var(--pink); text-shadow: 0 0 20px rgba(255,10,108,0.6);
+  }
+
+  /* ── SLIDE 5 — OFFRES ── */
+  .offers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; }
+  .offer-card {
+    border-radius: 16px; padding: 26px 24px;
+    background: rgba(255,255,255,0.025); border: 0.5px solid rgba(255,255,255,0.08);
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .offer-card.featured {
+    border-color: var(--pink-border);
+    background: linear-gradient(160deg, rgba(255,10,108,0.06) 0%, rgba(255,255,255,0.02) 100%);
+  }
+  .offer-card.featured::before {
+    content: 'POPULAIRE'; position: absolute; top: 12px; right: 12px;
+    font-size: 8px; font-weight: 700; letter-spacing: 0.2em;
+    padding: 3px 10px; border-radius: 100px;
+    background: var(--pink-dim); color: var(--pink); border: 0.5px solid var(--pink-border);
+  }
+  .offer-name { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .offer-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 20px; line-height: 1.4; }
+  .offer-price { margin-bottom: 6px; }
+  .offer-price .amount { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--pink); }
+  .offer-price .amount.featured-p { text-shadow: 0 0 20px rgba(255,10,108,0.5); }
+  .offer-price .currency { font-size: 16px; font-weight: 600; color: var(--pink); vertical-align: super; }
+  .offer-price .unit { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .offer-future { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+  .offer-future s { color: rgba(245,243,255,0.3); }
+  .offer-divider { height: 0.5px; background: rgba(255,255,255,0.08); margin: 4px 0 16px; }
+  .offer-feature { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 9px; font-size: 12px; color: rgba(245,243,255,0.75); line-height: 1.4; }
+  .check { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+  .check svg { width: 14px; height: 14px; stroke: var(--pink); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .check svg.teal { stroke: #00E5A0; }
+  .offer-cms { margin-top: auto; padding-top: 14px; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* ── SLIDE 6 — OPTIONS ── */
+  .upsell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
+  .upsell-card {
+    border-radius: 16px; padding: 32px 30px;
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .upsell-card.look {
+    background: linear-gradient(135deg, rgba(255,10,108,0.07) 0%, rgba(255,255,255,0.02) 100%);
+    border: 0.5px solid var(--pink-border);
+  }
+  .upsell-card.print {
+    background: linear-gradient(135deg, rgba(100,40,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
+    border: 0.5px solid rgba(100,40,255,0.3);
+  }
+  .upsell-tag {
+    display: inline-flex; align-items: center;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 100px; align-self: flex-start;
+  }
+  .upsell-tag.look { background: var(--pink-dim); color: var(--pink); border: 0.5px solid var(--pink-border); }
+  .upsell-tag.print { background: rgba(100,40,255,0.1); color: #A87EFF; border: 0.5px solid rgba(100,40,255,0.3); }
+  .upsell-title { font-family: var(--font-head); font-size: 26px; font-weight: 800; color: var(--white); }
+  .upsell-price-wrap { display: flex; align-items: baseline; gap: 6px; }
+  .upsell-price { font-family: var(--font-head); font-size: 36px; font-weight: 800; color: var(--pink); }
+  .upsell-price.purple { color: #A87EFF; }
+  .upsell-price-unit { font-size: 14px; color: var(--muted); }
+  .upsell-items { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .upsell-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(245,243,255,0.8); }
+  .upsell-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); flex-shrink: 0; }
+  .upsell-dot.purple { background: #A87EFF; }
+  .upsell-includes { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 6px; }
+
+  /* ── SLIDE 7 — REVENUE ── */
+  .cascade-wrap { width: 100%; display: flex; gap: 40px; align-items: flex-start; }
+  .cascade-left { flex: 1; }
+  .cascade-right { width: 280px; }
+  .cascade-steps { display: flex; flex-direction: column; gap: 10px; }
+  .cascade-step {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.02); border: 0.5px solid rgba(255,255,255,0.06);
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 11px; font-weight: 700;
+    border: 0.5px solid var(--pink-border); color: var(--pink); background: var(--pink-dim);
+  }
+  .step-info { flex: 1; }
+  .step-name { font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+  .step-desc { font-size: 11px; color: var(--muted); }
+  .step-pct {
+    font-family: var(--font-head); font-size: 18px; font-weight: 800;
+    color: var(--pink); text-align: right; min-width: 48px;
+  }
+  .step-pct.dim { color: var(--muted); font-size: 13px; }
+
+  .example-card {
+    background: rgba(255,10,108,0.04); border: 0.5px solid var(--pink-border);
+    border-radius: 14px; padding: 22px;
+  }
+  .example-title { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--pink); margin-bottom: 16px; }
+  .ex-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid rgba(255,255,255,0.05); }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-label { font-size: 12px; color: var(--muted); }
+  .ex-val { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--white); }
+  .ex-val.pink { color: var(--pink); }
+  .ex-val.dim { color: var(--muted); font-size: 11px; font-weight: 400; }
+
+  /* ── SLIDE 8 — CTA ── */
+  #s8 { justify-content: center; align-items: center; }
+  #s8 .cta-orb {
+    position: absolute; width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,10,108,0.10) 0%, transparent 65%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  }
+  .cta-inner { text-align: center; position: relative; z-index: 1; }
+  .cta-big {
+    font-family: var(--font-head); font-size: clamp(40px,6vw,80px); font-weight: 800;
+    line-height: 1; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--white) 30%, rgba(245,243,255,0.5));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 12px;
+  }
+  .cta-big .pink-word { -webkit-text-fill-color: var(--pink); }
+  .cta-ring {
+    display: inline-block; padding: 0 4px;
+    border-radius: 8px; outline: 2px solid var(--pink);
+    outline-offset: 4px;
+  }
+  .contact-strip {
+    display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .contact-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 22px; border-radius: 100px;
+    border: 0.5px solid rgba(255,255,255,0.1);
+    font-size: 13px; color: var(--muted);
+    background: rgba(255,255,255,0.025);
+  }
+  .contact-item svg { width: 14px; height: 14px; stroke: var(--pink); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── PROGRESS BAR ── */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, var(--pink), var(--pink-light));
+    box-shadow: 0 0 12px var(--pink);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    z-index: 9998;
+  }
+
+  /* ── KEYBOARD HINT ── */
+  #kbd-hint {
+    position: fixed; bottom: 90px; right: 40px;
+    font-size: 10px; color: var(--subtle); letter-spacing: 0.1em;
+    display: flex; gap: 6px; align-items: center;
+  }
+  .kbd { padding: 3px 7px; border: 0.5px solid var(--subtle); border-radius: 5px; font-size: 10px; color: var(--subtle); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,10,108,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(255,10,108,0); }
+  }
+  .pulse { animation: pulse-dot 2s infinite; }
+  @keyframes shimmer {
+    from { background-position: -200% center; }
+    to { background-position: 200% center; }
+  }
+
+  .slide.active .eyebrow { animation: fadeUp 0.5s 0.1s both; }
+  .slide.active .title-xl, .slide.active .title-lg { animation: fadeUp 0.5s 0.2s both; }
+  .slide.active .divider { animation: fadeUp 0.5s 0.3s both; }
+  .slide.active .subtitle, .slide.active .tagline { animation: fadeUp 0.5s 0.35s both; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="deck">
+
+  <!-- ══════════════════════════════════════════ SLIDE 1 ══ -->
+  <div class="slide active" id="s1" data-slide="1">
+    <div class="bg-orb"></div>
+    <div class="bg-orb2"></div>
+    <div style="position:relative;z-index:1;max-width:820px;width:100%;">
+      <div class="s1-studio"><span style="color:var(--pink)">●</span> &nbsp;Studio Créatif &amp; Web Haute Performance</div>
+      <div class="big-name">
+        <span class="shift">SHIFT</span>
+        <span class="studio-word">STUDIO</span>
+      </div>
+      <span class="line-accent"></span>
+      <div style="font-family:var(--font-body);font-size:clamp(15px,1.6vw,20px);font-weight:300;color:rgba(245,243,255,0.65);max-width:560px;line-height:1.6;">
+        Des sites web ultra-rapides et des identités visuelles premium, <span style="color:var(--white);font-weight:400;">sans frais cachés.</span>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:40px;flex-wrap:wrap;">
+        <div class="pill pulse"><span class="pill-dot"></span>Next.js</div>
+        <div class="pill"><span class="pill-dot"></span>Design 100% sur-mesure</div>
+        <div class="pill"><span class="pill-dot"></span>Modèle One-Shot</div>
+      </div>
+    </div>
+    <div class="slide-num">01 / 08</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 2 ══ -->
+  <div class="slide" id="s2" data-slide="2">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">02 / 08</div>
+    <div style="width:100%;max-width:960px;">
+      <div class="eyebrow">L'Équipe</div>
+      <div class="title-lg">7 experts. <span class="accent">Un seul objectif.</span></div>
+      <div class="divider"></div>
+      <div class="team-grid" style="margin-top:8px;">
+        <div class="team-card">
+          <div class="team-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div class="team-role">Designer UI/UX</div>
+          <div class="team-desc">Création des maquettes sur-mesure sur Figma. Expérience utilisateur pensée pixel par pixel.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-icon">
+            <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div class="team-role">Développeur Full-Stack</div>
+          <div class="team-desc">Expert Next.js &amp; Tailwind. Code ultra-rapide, architecture moderne et scalable.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="team-role">Graphiste</div>
+          <div class="team-desc">Logos, chartes graphiques et packagings. Une identité visuelle cohérente et mémorable.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <div class="team-role">Community Manager</div>
+          <div class="team-desc">Visibilité, réseaux sociaux et acquisition de trafic qualifié pour nos clients.</div>
+        </div>
+        <div class="team-card" style="grid-column:span 2;">
+          <div style="display:flex;gap:20px;align-items:center;">
+            <div>
+              <div class="team-icon" style="width:auto;height:auto;background:none;border:none;padding:0;margin-bottom:10px;">
+                <div style="display:flex;gap:8px;">
+                  <div style="width:32px;height:32px;border-radius:9px;background:var(--pink-dim);border:0.5px solid var(--pink-border);display:flex;align-items:center;justify-content:center;">
+                    <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--pink);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.18 19.79 19.79 0 01.18 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91"/></svg>
+                  </div>
+                  <div style="width:32px;height:32px;border-radius:9px;background:var(--pink-dim);border:0.5px solid var(--pink-border);display:flex;align-items:center;justify-content:center;">
+                    <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--pink);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.18 19.79 19.79 0 01.18 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="team-role">Les Commerciaux <span style="color:var(--pink);font-size:11px;font-weight:600;margin-left:6px;">×2</span></div>
+              <div class="team-desc">Prospection active, audits de performance et closing. Le moteur de croissance de l'agence.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 3 ══ -->
+  <div class="slide" id="s3" data-slide="3">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">03 / 08</div>
+    <div style="width:100%;max-width:960px;">
+      <div class="eyebrow">Marché &amp; Positionnement</div>
+      <div class="title-lg">Un marché mal servi. <span class="accent">Notre chance.</span></div>
+      <div class="divider"></div>
+      <div class="three-cols">
+        <div class="card">
+          <div class="market-label pink">La Cible</div>
+          <div class="market-item"><div class="marker pink"></div><div><div class="market-text">PME &amp; artisans</div><div class="market-sub">Besoin de crédibilité en ligne</div></div></div>
+          <div class="market-item"><div class="marker pink"></div><div><div class="market-text">Cabinets professionnels</div><div class="market-sub">Avocats, médecins, consultants</div></div></div>
+          <div class="market-item"><div class="marker pink"></div><div><div class="market-text">E-commerçants</div><div class="market-sub">Performance &amp; conversion</div></div></div>
+        </div>
+        <div class="card">
+          <div class="market-label warn">Le Problème (Concurrence)</div>
+          <div class="market-item"><div class="marker warn"></div><div><div class="market-text">Sites WordPress lents</div><div class="market-sub">Scores PageSpeed catastrophiques</div></div></div>
+          <div class="market-item"><div class="marker warn"></div><div><div class="market-text">Templates génériques</div><div class="market-sub">Aucune différenciation</div></div></div>
+          <div class="market-item"><div class="marker warn"></div><div><div class="market-text">Abonnements abusifs</div><div class="market-sub">Le client ne possède jamais son site</div></div></div>
+        </div>
+        <div class="card pink-glow">
+          <div class="market-label ok">Notre Solution</div>
+          <div class="market-item"><div class="marker ok"></div><div><div class="market-text">Vitesse extrême</div><div class="market-sub">Next.js — affichage &lt; 1 seconde</div></div></div>
+          <div class="market-item"><div class="marker ok"></div><div><div class="market-text">Design 100% sur-mesure</div><div class="market-sub">Figma → Code, zéro template</div></div></div>
+          <div class="market-item"><div class="marker ok"></div><div><div class="market-text">Modèle One-Shot</div><div class="market-sub">Le client paie une fois, le site lui appartient</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 4 ══ -->
+  <div class="slide" id="s4" data-slide="4">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">04 / 08</div>
+    <div style="width:100%;max-width:820px;">
+      <div class="eyebrow">Stack Technique &amp; Hébergement</div>
+      <div class="title-lg">Le modèle <span class="accent">"Basta"</span></div>
+      <div class="divider"></div>
+      <div style="margin-top:4px;">
+        <div class="stack-row">
+          <div class="stack-badge">Développement</div>
+          <div class="stack-content">
+            <div class="stack-title">Next.js + Tailwind CSS</div>
+            <div class="stack-sub">Framework React de référence — rendu serveur, optimisation automatique des assets, routing avancé.</div>
+          </div>
+          <div class="speed-badge">&lt;1s</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-badge teal">Hébergement</div>
+          <div class="stack-content">
+            <div class="stack-title">Vercel</div>
+            <div class="stack-sub">Fiabilité totale, déploiements instantanés, CDN mondial. Zéro gestion de serveur pour l'agence.</div>
+          </div>
+          <div style="margin-left:auto;font-size:11px;padding:5px 12px;border-radius:100px;background:rgba(0,229,160,0.08);color:#00E5A0;border:0.5px solid rgba(0,229,160,0.25);font-weight:600;letter-spacing:0.1em;">99.9% uptime</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-badge blue">Domaine</div>
+          <div class="stack-content">
+            <div class="stack-title">Acheté par le client</div>
+            <div class="stack-sub">Propriété totale garantie. Aucune dépendance vis-à-vis de l'agence. Transparence totale.</div>
+          </div>
+          <div style="margin-left:auto;font-size:11px;padding:5px 12px;border-radius:100px;background:rgba(56,140,255,0.08);color:#388CFF;border:0.5px solid rgba(56,140,255,0.25);font-weight:600;letter-spacing:0.1em;">100% propriété</div>
+        </div>
+      </div>
+      <div style="margin-top:18px;padding:14px 20px;border-radius:12px;background:rgba(255,10,108,0.04);border:0.5px solid var(--pink-border);display:flex;align-items:center;gap:14px;">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--pink);flex-shrink:0;box-shadow:0 0 8px var(--pink);"></div>
+        <div style="font-size:13px;color:rgba(245,243,255,0.7);line-height:1.5;"><span style="color:var(--white);font-weight:500;">CMS Sanity</span> pour les offres Starter &amp; Pro — édition de contenu simple et autonome pour le client.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 5 ══ -->
+  <div class="slide" id="s5" data-slide="5">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">05 / 08</div>
+    <div style="width:100%;max-width:1000px;">
+      <div class="eyebrow">Les Offres Web &amp; CMS</div>
+      <div class="title-lg">Trois formules. <span class="accent">Un seul standard.</span></div>
+      <div class="divider"></div>
+      <div class="offers-grid" style="margin-top:8px;">
+        <!-- Starter -->
+        <div class="offer-card">
+          <div class="offer-name">Starter</div>
+          <div class="offer-subtitle">One-Page ultra-rapide</div>
+          <div class="offer-price">
+            <span class="currency">€</span><span class="amount">800</span>
+            <span class="unit">HT lancement</span>
+          </div>
+          <div class="offer-future">Tarif futur : <s>1 500 € HT</s></div>
+          <div class="offer-divider"></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>1 page longue scrollable</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>CMS Sanity inclus</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Affichage &lt; 1 seconde</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Mobile-first responsive</div></div>
+          <div class="offer-cms">CMS Sanity</div>
+        </div>
+        <!-- Pro -->
+        <div class="offer-card featured">
+          <div class="offer-name" style="color:var(--pink);">Pro</div>
+          <div class="offer-subtitle">Site vitrine complet</div>
+          <div class="offer-price">
+            <span class="currency">€</span><span class="amount featured-p">1 700</span>
+            <span class="unit">HT lancement</span>
+          </div>
+          <div class="offer-future">Tarif futur : <s>2 000 € HT</s></div>
+          <div class="offer-divider"></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Jusqu'à 5 pages</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>CMS Sanity inclus</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Optimisation SEO de base</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Design 100% sur-mesure</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Performance &amp; accessibilité</div></div>
+          <div class="offer-cms">CMS Sanity</div>
+        </div>
+        <!-- Boutique -->
+        <div class="offer-card">
+          <div class="offer-name">Boutique</div>
+          <div class="offer-subtitle">E-commerce sur-mesure</div>
+          <div class="offer-price">
+            <span class="currency">€</span><span class="amount">2 500</span>
+            <span class="unit">HT lancement</span>
+          </div>
+          <div class="offer-future">Tarif futur : <s>4 900 € HT</s></div>
+          <div class="offer-divider"></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Shopify Headless</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Boutique sur-mesure</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Performance e-commerce</div></div>
+          <div class="offer-feature"><div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div>Catalogue &amp; paiement intégrés</div></div>
+          <div class="offer-cms">Shopify Headless</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 6 ══ -->
+  <div class="slide" id="s6" data-slide="6">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">06 / 08</div>
+    <div style="width:100%;max-width:860px;">
+      <div class="eyebrow">Options Créatives — Upsell Branding</div>
+      <div class="title-lg">Augmente chaque vente. <span class="accent">Augmente chaque projet.</span></div>
+      <div class="divider"></div>
+      <div class="upsell-grid" style="margin-top:8px;">
+        <div class="upsell-card look">
+          <div class="upsell-tag look">Option</div>
+          <div class="upsell-title">"Look"</div>
+          <div class="upsell-price-wrap">
+            <div class="upsell-price">+400 €</div>
+            <div class="upsell-price-unit">HT</div>
+          </div>
+          <div class="upsell-items">
+            <div class="upsell-item"><div class="upsell-dot"></div>Création de Logo professionnel</div>
+            <div class="upsell-item"><div class="upsell-dot"></div>Charte graphique complète</div>
+            <div class="upsell-item"><div class="upsell-dot"></div>Palette, typographies, guidelines</div>
+            <div class="upsell-item"><div class="upsell-dot"></div>Fichiers sources livrés (AI, SVG)</div>
+          </div>
+        </div>
+        <div class="upsell-card print">
+          <div class="upsell-tag print">Option Premium</div>
+          <div class="upsell-title">"Print"</div>
+          <div class="upsell-price-wrap">
+            <div class="upsell-price purple">+1 200 €</div>
+            <div class="upsell-price-unit">HT</div>
+          </div>
+          <div class="upsell-items">
+            <div class="upsell-item"><div class="upsell-dot purple"></div>Tout ce qui est inclus dans l'"Option Look"</div>
+            <div class="upsell-item"><div class="upsell-dot purple"></div>Design de packaging</div>
+            <div class="upsell-item"><div class="upsell-dot purple"></div>Étiquettes &amp; supports physiques</div>
+            <div class="upsell-item"><div class="upsell-dot purple"></div>Fichiers prêts pour l'impression</div>
+          </div>
+          <div class="upsell-includes">Inclus l'Option Look + Branding physique complet</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:14px;justify-content:center;">
+        <div style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,0.025);border:0.5px solid rgba(255,255,255,0.08);font-size:12px;color:var(--muted);text-align:center;">
+          Offre Pro 1 700 € + Option Look = <span style="color:var(--pink);font-weight:700;">2 100 € HT</span>
+        </div>
+        <div style="padding:10px 20px;border-radius:10px;background:rgba(255,255,255,0.025);border:0.5px solid rgba(255,255,255,0.08);font-size:12px;color:var(--muted);text-align:center;">
+          Offre Pro 1 700 € + Option Print = <span style="color:#A87EFF;font-weight:700;">2 900 € HT</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 7 ══ -->
+  <div class="slide" id="s7" data-slide="7">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">07 / 08</div>
+    <div style="width:100%;max-width:960px;">
+      <div class="eyebrow">Modèle Économique</div>
+      <div class="title-lg">La Cascade <span class="accent">des Revenus</span></div>
+      <div class="divider"></div>
+      <div class="cascade-wrap" style="margin-top:4px;">
+        <div class="cascade-left">
+          <div class="cascade-steps">
+            <div class="cascade-step">
+              <div class="step-num">1</div>
+              <div class="step-info">
+                <div class="step-name">Taxes URSSAF</div>
+                <div class="step-desc">Prélevées immédiatement dès encaissement</div>
+              </div>
+              <div class="step-pct">−22%</div>
+            </div>
+            <div class="cascade-step">
+              <div class="step-num">2</div>
+              <div class="step-info">
+                <div class="step-name">Remboursement Pubs</div>
+                <div class="step-desc">Frais d'acquisition avancés remboursés en priorité</div>
+              </div>
+              <div class="step-pct dim">En priorité</div>
+            </div>
+            <div class="cascade-step">
+              <div class="step-num">3</div>
+              <div class="step-info">
+                <div class="step-name">Commission Vente</div>
+                <div class="step-desc">Pour le commercial ayant closé la vente</div>
+              </div>
+              <div class="step-pct">20%</div>
+            </div>
+            <div class="cascade-step">
+              <div class="step-num">4</div>
+              <div class="step-info">
+                <div class="step-name">Budget Marketing</div>
+                <div class="step-desc">Pour le Community Manager — réinvestissement trafic</div>
+              </div>
+              <div class="step-pct">10%</div>
+            </div>
+            <div class="cascade-step" style="border-color:var(--pink-border);background:rgba(255,10,108,0.04);">
+              <div class="step-num">5</div>
+              <div class="step-info">
+                <div class="step-name">Production</div>
+                <div class="step-desc">Designer + Développeur (+ Graphiste si option vendue)</div>
+              </div>
+              <div class="step-pct">Reste</div>
+            </div>
+          </div>
+        </div>
+        <div class="cascade-right">
+          <div class="example-card">
+            <div class="example-title">Exemple — Offre Pro</div>
+            <div class="ex-row"><div class="ex-label">Devis encaissé</div><div class="ex-val pink">1 700 €</div></div>
+            <div class="ex-row"><div class="ex-label">−22% URSSAF</div><div class="ex-val">−374 €</div></div>
+            <div class="ex-row"><div class="ex-label">Marge nette brute</div><div class="ex-val">~1 326 €</div></div>
+            <div class="ex-row"><div class="ex-label">−Pubs (variable)</div><div class="ex-val dim">déduites</div></div>
+            <div class="ex-row"><div class="ex-label">Commercial (20%)</div><div class="ex-val">~265 €</div></div>
+            <div class="ex-row"><div class="ex-label">CM (10%)</div><div class="ex-val">~133 €</div></div>
+            <div class="ex-row" style="border-top:0.5px solid var(--pink-border);margin-top:4px;padding-top:10px;">
+              <div class="ex-label" style="color:var(--white);">Production</div>
+              <div class="ex-val pink" style="font-size:18px;">~928 €</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.06);font-size:11px;color:var(--muted);line-height:1.6;text-align:center;">
+            Chaque membre est rémunéré selon sa contribution réelle.<br>
+            <span style="color:var(--white);">Clarté totale, équité totale.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SLIDE 8 ══ -->
+  <div class="slide" id="s8" data-slide="8">
+    <div class="logo-mark">SHIFT<span>.</span></div>
+    <div class="slide-num">08 / 08</div>
+    <div class="cta-orb"></div>
+    <div class="cta-inner">
+      <div class="eyebrow" style="justify-content:center;display:flex;">Shift Studio — 2025</div>
+      <div class="cta-big">
+        Prêts à faire<br>
+        le <span class="pink-word cta-ring">Shift</span> ?
+      </div>
+      <div style="font-size:clamp(14px,1.4vw,17px);color:var(--muted);margin-top:20px;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto;">
+        Des sites ultra-rapides. Des identités premium.<br>Une équipe soudée. Un modèle honnête.
+      </div>
+      <div style="width:60px;height:2px;background:var(--pink);margin:28px auto;border-radius:2px;box-shadow:0 0 16px var(--pink);"></div>
+      <div class="contact-strip">
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          contact@shiftstudio.fr
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+          shiftstudio.fr
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          @shiftstudio
+        </div>
+      </div>
+      <div style="margin-top:32px;">
+        <div style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;border-radius:100px;background:var(--pink);font-family:var(--font-head);font-size:14px;font-weight:700;color:white;letter-spacing:0.08em;cursor:pointer;box-shadow:0 0 40px rgba(255,10,108,0.4);">
+          <span>SHIFT STUDIO</span>
+          <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:white;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div id="nav">
+  <button class="nav-btn" id="btn-prev">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="dot-nav" id="dots"></div>
+  <span id="slide-counter">1 / 8</span>
+  <button class="nav-btn" id="btn-next">
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+<div id="kbd-hint">
+  <span class="kbd">←</span><span class="kbd">→</span> Naviguer
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dots = document.getElementById('dots');
+const counter = document.getElementById('slide-counter');
+const progress = document.getElementById('progress');
+const total = slides.length;
+let current = 0;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goTo(i));
+  dots.appendChild(d);
+});
+
+function goTo(n) {
+  if (n < 0 || n >= total) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('out');
+  setTimeout(() => slides[current].classList.remove('out'), 600);
+  current = n;
+  slides[current].classList.add('active');
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  counter.textContent = (current + 1) + ' / ' + total;
+  progress.style.width = ((current + 1) / total * 100) + '%';
+}
+
+document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+});
+
+// Touch swipe
+let touchX = 0;
+document.addEventListener('touchstart', e => touchX = e.touches[0].clientX);
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+});
+
+// Init progress
+progress.style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>
